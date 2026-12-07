@@ -55,8 +55,6 @@ export interface Opening {
   heading: string;
   /** The opponent line under it. */
   opponentLine(rating: number): string;
-  /** A move in SAN and in from-to form, for the typed-move hints. */
-  example: [string, string];
   /** Staged lines in the order they unlock (decisions 14b, 14d, 15). */
   stages: Stage[];
 }
@@ -71,7 +69,6 @@ export const OPENINGS: Opening[] = [
     forcedReplies: [],
     heading: 'Play your London as White.',
     opponentLine: (rating) => `Black answers like a ${rating}-rated player.`,
-    example: ['Nf3', 'e2e4'],
     // docs/review/staged-lines.md, one line per setup (decision 14d).
     stages: [
       stage('textbook', 'Textbook', 'd4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3'),
@@ -111,7 +108,6 @@ export const OPENINGS: Opening[] = [
     forcedReplies: ['e4'],
     heading: 'Play your Caro-Kann as Black.',
     opponentLine: (rating) => `White opens 1.e4, then answers like a ${rating}-rated player.`,
-    example: ['Nf6', 'e7e5'],
     // docs/review/caro-kann-lines.md, in its order (decision 15).
     stages: [
       stage('classical', 'Classical', 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7 Bd3 Bxd3 Qxd3 e6 Bf4 Ngf6 O-O-O Be7 Kb1 O-O'),
@@ -159,7 +155,6 @@ export const OPENINGS: Opening[] = [
     forcedReplies: ['d5'],
     heading: "Play your Queen's Gambit as White.",
     opponentLine: (rating) => `Black answers 1.d4 with ...d5, then replies like a ${rating}-rated player.`,
-    example: ['Nf3', 'e2e4'],
     // docs/review/qg-slav-lines.md: the Exchange line first, then the setups Maia meets most (decision 14d).
     stages: [
       stage('exchange', 'Exchange', 'd4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 c6 e3 Be7 Bd3 Nbd7 Qc2 O-O Nf3 Re8 O-O Nf8 Rab1'),
@@ -179,7 +174,6 @@ export const OPENINGS: Opening[] = [
     forcedReplies: ['d4'],
     heading: 'Play your Slav as Black.',
     opponentLine: (rating) => `White opens 1.d4, then answers like a ${rating}-rated player.`,
-    example: ['Nf6', 'e7e5'],
     // docs/review/qg-slav-lines.md: the main line first, then the setups Maia meets most (decision 14d).
     stages: [
       stage('main-line', 'Main line', 'd4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O O-O Qe2 Nbd7'),
@@ -200,7 +194,6 @@ export const OPENINGS: Opening[] = [
     forcedReplies: ['e5'],
     heading: 'Play your Italian as White.',
     opponentLine: (rating) => `Black answers 1.e4 with ...e5, then replies like a ${rating}-rated player.`,
-    example: ['Nf3', 'e2e4'],
     // docs/review/italian-french-lines.md: the slow Giuoco Piano first, then the setups Maia meets most (decision 14d).
     stages: [
       stage('giuoco-piano', 'Giuoco Piano', 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6 Bb3'),
@@ -220,7 +213,6 @@ export const OPENINGS: Opening[] = [
     forcedReplies: ['e4'],
     heading: 'Play your French as Black.',
     opponentLine: (rating) => `White opens 1.e4, then answers like a ${rating}-rated player.`,
-    example: ['Nf6', 'e7e5'],
     // docs/review/italian-french-lines.md: the Rubinstein first, then the setups Maia meets most (decision 14d).
     stages: [
       stage('rubinstein', 'Rubinstein', 'e4 e6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Nf3 Ngf6 Nxf6+ Nxf6 Bd3 c5 dxc5 Bxc5 O-O O-O'),
@@ -242,7 +234,6 @@ export const OPENINGS: Opening[] = [
     forcedReplies: ['e5'],
     heading: 'Play your Scotch as White.',
     opponentLine: (rating) => `Black answers 1.e4 with ...e5, then replies like a ${rating}-rated player.`,
-    example: ['Nf3', 'e2e4'],
     // docs/review/scotch-qgd-lines.md: the Classical first, then the setups Maia meets most (decision 14d).
     stages: [
       stage('scotch-classical', 'Classical, 4...Bc5', 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7 Bc4'),
@@ -262,7 +253,6 @@ export const OPENINGS: Opening[] = [
     forcedReplies: ['d4'],
     heading: "Play your Queen's Gambit Declined as Black.",
     opponentLine: (rating) => `White opens 1.d4, then answers like a ${rating}-rated player.`,
-    example: ['Nf6', 'e7e5'],
     // docs/review/scotch-qgd-lines.md: the Orthodox first, then the setups Maia meets most (decision 14d).
     stages: [
       stage('qgd-orthodox', 'Orthodox', 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 e3 Be7 Nf3 O-O Rc1 c6 Bd3 dxc4 Bxc4 Nd5 Bxe7 Qxe7 O-O Nxc3 Rxc3 e5'),

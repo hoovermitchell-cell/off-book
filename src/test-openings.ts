@@ -7,7 +7,7 @@ import type { Opening, Stage } from './data/openings';
 const stage = (id: string, moves: string): Stage => ({ id, name: id, tier: 'intro', moves: moves.split(' ') });
 
 function open(id: string, side: 'w' | 'b', lines: string[], stages: Stage[], forcedReplies: string[] = []): Opening {
-  return { id, name: id, side, tree: buildPrepTree(lines, {}, side), ideaFor: () => null, forcedReplies, heading: id, opponentLine: () => '', example: ['e4', 'e2e4'], stages };
+  return { id, name: id, side, tree: buildPrepTree(lines, {}, side), ideaFor: () => null, forcedReplies, heading: id, opponentLine: () => '', stages };
 }
 
 export const LONDON = open('london', 'w', ['d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3', 'd4 d5 Bf4 Nf6 e3 c5 c3'], [
