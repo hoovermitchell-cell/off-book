@@ -17,14 +17,14 @@ const LICHESS_LONDON = `[Event "Rated Blitz game"]
 
 1. d4 { [%clk 0:03:00] } 1... d5 { [%clk 0:03:00] } 2. Bf4 { [%clk 0:02:59] } 2... Nf6 3. e3 e6 4. Nf3 c5 5. c3 Nc6 6. Nbd2 Bd6 7. Bg3 O-O 8. Bd3 1-0
 `;
-const LICHESS_KINGS_PAWN = `[Event "Rated Rapid game"]
+const LICHESS_SICILIAN = `[Event "Rated Rapid game"]
 [Site "https://lichess.org/EfGh5678"]
 [White "student1"]
 [Black "other"]
 [Result "0-1"]
 [UTCDate "2026.10.19"]
 
-1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 0-1
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 0-1
 `;
 // The student's Black game: the Caro-Kann against 1.e4.
 const LICHESS_CARO_KANN = `[Event "Rated Blitz game"]
@@ -37,7 +37,7 @@ const LICHESS_CARO_KANN = `[Event "Rated Blitz game"]
 
 1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 0-1
 `;
-const lichessBody = `${LICHESS_LONDON}\n\n${LICHESS_KINGS_PAWN}\n`;
+const lichessBody = `${LICHESS_LONDON}\n\n${LICHESS_SICILIAN}\n`;
 const lichessBothBody = `${lichessBody}\n${LICHESS_CARO_KANN}`;
 
 const res = (body: string | object, status = 200) =>
@@ -93,7 +93,8 @@ describe('PGN parsing', () => {
     const sans = (s: string) => parsePgn(s, 'paste').games[0].sans;
     expect(detectPrep(sans('1. d4 d5 2. Bf4 Nf6'), 'w')).toEqual({ prep: 'london', prepFrom: 'book' });
     expect(detectPrep(sans('1. d4 Nf6 2. Nf3 d5 3. Bf4 e6'), 'w').prep).toBeNull(); // 2.Nf3 left prep after one move, and 1.d4 alone is too little
-    expect(detectPrep(sans('1. e4 e5 2. Nf3 Nc6 3. Bb5'), 'w').prep).toBeNull();
+    expect(detectPrep(sans('1. e4 c5 2. Nf3 d6'), 'w').prep).toBeNull(); // no opening of ours answers the Sicilian
+    expect(detectPrep(sans('1. e4 e5 2. Nf3 Nc6 3. Bb5'), 'w').prep).toBe('italian'); // the Ruy Lopez keeps the Italian's first two moves
     expect(detectPrep(sans('1. c4 e5 2. Nc3'), 'w').prep).toBeNull();
   });
 });
@@ -114,13 +115,55 @@ describe('opening and side', () => {
     const london = sans('1. d4 d5 2. Bf4 Nf6');
     expect(guessSide(london)).toBe('w');
     expect(detectPrep(london, 'w').prep).toBe('london');
-    expect(detectPrep(london, 'b').prep).toBeNull();
+    expect(detectPrep(london, 'b').prep).not.toBe('london'); // Black's ...d5 and ...Nf6 are the Slav's, not the London's
+  });
+
+  it('tells the Queen\'s Gambit from the London on move two', () => {
+    expect(detectPrep(sans('1. d4 d5 2. c4 e6 3. Nc3'), 'w')).toEqual({ prep: 'queens-gambit', prepFrom: 'book' });
+    expect(detectPrep(sans('1. d4 d5 2. Bf4 Nf6'), 'w')).toEqual({ prep: 'london', prepFrom: 'book' });
+  });
+
+  it('detects the Italian for White and the French for Black', () => {
+    expect(detectPrep(sans('1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3'), 'w')).toEqual({ prep: 'italian', prepFrom: 'book' });
+    expect(detectPrep(sans('1. e4 e6 2. d4 d5 3. Nc3 dxe4'), 'b')).toEqual({ prep: 'french', prepFrom: 'book' });
+    expect(detectPrep(sans('1. e4 c6 2. d4 d5'), 'b')).toEqual({ prep: 'caro-kann', prepFrom: 'book' }); // the French answers 1.e4 too, but ...c6 is not its move
+  });
+
+  it("detects the Scotch for White and the Queen's Gambit Declined for Black", () => {
+    expect(detectPrep(sans('1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5'), 'w')).toEqual({ prep: 'scotch', prepFrom: 'book' });
+    expect(detectPrep(sans('1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7'), 'b')).toEqual({ prep: 'qgd', prepFrom: 'book' });
+    expect(detectPrep(sans('1. d4 d5 2. c4 e6 3. Nc3 Nf6'), 'w')).toEqual({ prep: 'queens-gambit', prepFrom: 'book' }); // the same moves are the QG's for White
+    expect(parsePgn('1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5', 'paste').games[0]).toMatchObject({ side: 'w', prep: 'scotch', prepFrom: 'book' });
+  });
+
+  it('a Slav game still reads as the Slav, and an Italian game as the Italian', () => {
+    expect(detectPrep(sans('1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4'), 'b')).toEqual({ prep: 'slav', prepFrom: 'book' });
+    expect(detectPrep(sans('1. d4 d5 2. c4 e6 3. Nc3 Nf6'), 'b').prep).toBe('qgd'); // ...e6 is the QGD's move where the Slav plays ...c6
+    expect(detectPrep(sans('1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3'), 'w')).toEqual({ prep: 'italian', prepFrom: 'book' });
+    expect(detectPrep(sans('1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4'), 'w').prep).toBe('scotch'); // 3.d4 is not the Italian's move
+  });
+
+  it('a game that stays on a route the Italian and the Scotch share is a tie, and the Italian is named first', () => {
+    // The Scotch reuses the Italian's Philidor, Petroff and starter routes move for move (docs/review/scotch-qgd-lines.md),
+    // so a game on one of them fits both equally. The opening named is still the Italian, as before; what changed is that
+    // the review now asks, and a tie earns no Proven until the student picks.
+    expect(detectPrep(sans('1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7'), 'w')).toEqual({ prep: 'italian', prepFrom: 'tie' });
+    expect(detectPrep(sans('1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2'), 'w')).toEqual({ prep: 'italian', prepFrom: 'tie' });
+    expect(detectPrep(sans('1. e4 e5 2. Nf3 Nc6'), 'w')).toEqual({ prep: 'italian', prepFrom: 'tie' }); // both answer 2...Nc6 with a different third move
+  });
+
+  it('settles a tie toward the opening selected in the drill, and only a tied one', () => {
+    const philidor = sans('1. e4 e5 2. Nf3 d6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Be7');
+    expect(detectPrep(philidor, 'w', 'scotch')).toEqual({ prep: 'scotch', prepFrom: 'book' });
+    expect(detectPrep(philidor, 'w', 'italian')).toEqual({ prep: 'italian', prepFrom: 'book' });
+    expect(detectPrep(philidor, 'w', 'london')).toEqual({ prep: 'italian', prepFrom: 'tie' }); // not one of the tied openings
+    expect(detectPrep(sans('1. e4 e5 2. Nf3 Nc6 3. Bc4'), 'w', 'scotch')).toEqual({ prep: 'italian', prepFrom: 'book' }); // no tie, so no pull
   });
 
   it('a paste has no username: the side is guessed, and White when nothing is recognised', () => {
     expect(parsePgn('1. e4 c6 2. d4 d5', 'paste').games[0]).toMatchObject({ side: 'b', prep: 'caro-kann' });
     expect(parsePgn('1. d4 d5 2. Bf4 Nf6', 'paste').games[0]).toMatchObject({ side: 'w', prep: 'london' });
-    expect(parsePgn('1. e4 e5 2. Nf3 Nc6', 'paste').games[0]).toMatchObject({ side: 'w', prep: null });
+    expect(parsePgn('1. e4 c5 2. Nf3 d6', 'paste').games[0]).toMatchObject({ side: 'w', prep: null });
   });
 
   it('a username fixes the side as the colour that name played, whatever the moves', () => {
@@ -128,7 +171,7 @@ describe('opening and side', () => {
     // The student as White plays 1.e4 and meets ...c6: still White, and no prep to show.
     expect(parseGame(pgn('Student1', 'rival', '1. e4 c6 2. d4 d5'), 'lichess', 'x', 'student1')).toMatchObject({ side: 'w', prep: null });
     expect(parseGame(pgn('rival', 'student1', '1. e4 c6 2. d4 d5'), 'lichess', 'x', 'STUDENT1')).toMatchObject({ side: 'b', prep: 'caro-kann' });
-    expect(parseGame(pgn('rival', 'Student1', '1. d4 d5 2. Bf4 Nf6'), 'chesscom', 'x', 'student1')).toMatchObject({ side: 'b', prep: null });
+    expect(parseGame(pgn('rival', 'Student1', '1. d4 d5 2. Bf4 Nf6'), 'chesscom', 'x', 'student1')).toMatchObject({ side: 'b', prep: 'slav', prepFrom: 'tie' }); // ...d5 and ...Nf6 against 2.Bf4 are the Slav's answer to the London and the QGD's, so it is a tie and the Slav is named first
     expect(parseGame(pgn('Student1', 'rival', '1. d4 d5 2. Bf4 Nf6'), 'chesscom', 'x', 'student1')).toMatchObject({ side: 'w', prep: 'london' });
   });
 });
