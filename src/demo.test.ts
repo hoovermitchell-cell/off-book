@@ -27,7 +27,7 @@ function demoSaved(): Saved {
   for (const id of ['textbook', 'nc6-bf5']) climb(ladder, stageKeys(stage(london, id), 'w'), stageKeys(stage(london, id), 'w').map(() => SECURE));
   climb(ladder, stageKeys(stage(london, 'e6-bd6'), 'w'), [3, 3, 2, 2, 1, 0, -1], [1, 2, 3, 4]);
   climb(ladder, stageKeys(stage(caro, 'classical'), 'b'), [3, 2, 2, 2, 1, 1, 1, 0, 0, -1, -1, -1, -1], [1, 4, 7]);
-  return { ladder, proven: ['textbook'] };
+  return { ladder, proven: ['textbook'], paused: [] };
 }
 
 // The game to paste at the talk: the ...Nc6 and ...Bf5 line until Black leaves book with 5...h6.
@@ -47,7 +47,9 @@ describe('talk demo', () => {
     const r = parseBackup(backup);
     if (!r.ok) throw new Error(r.reason);
     const status = (o: typeof london) => stageViews(o, r.saved.ladder, r.saved.proven).map((v) => v.status);
-    expect(status(london)).toEqual(['proven', 'cleared', 'learning', 'locked', 'locked']);
+    // The five Intro lines, then the Intermediate and Advanced tiers (decision 16), all still locked.
+    expect(status(london).slice(0, 5)).toEqual(['proven', 'cleared', 'learning', 'locked', 'locked']);
+    expect(status(london).slice(5).every((s) => s === 'locked')).toBe(true);
     expect(status(caro)[0]).toBe('learning');
     expect(dueNow(london, r.saved.ladder, r.saved.proven, Date.now())).toBeGreaterThan(1);
     expect(dueNow(caro, r.saved.ladder, r.saved.proven, Date.now())).toBeGreaterThan(0);
