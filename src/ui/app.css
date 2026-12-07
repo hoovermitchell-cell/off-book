@@ -132,7 +132,11 @@ button, input, select { font: inherit; color: inherit; }
 .line-row.current { background: var(--highlighter); }
 .line-row .line-name { font-family: var(--font-notation); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .line-row .rungs svg { display: block; }
-.line-row > :nth-child(3) { justify-self: start; }
+/* Battle record (decisions 5 and 14c): wins-draws-losses in real games, in notation type. A tally, not a badge. */
+.line-row.has-record { grid-template-columns: 1fr auto auto 5.5rem; }
+.line-row .record { font-family: var(--font-notation); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+/* The status cell: third, or fourth after a record. A "More on this line" note may follow it. */
+.line-row > :nth-child(3), .line-row.has-record > :nth-child(4) { justify-self: start; }
 .line-row .soft.stamp { animation: stamp var(--dur-stamp) var(--ease-stamp); display: inline-block; }
 .badge-level {
   font: 700 var(--text-sm) var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase;
