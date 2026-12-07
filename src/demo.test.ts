@@ -21,7 +21,8 @@ function climb(ladder: Ladder, keys: string[], levels: number[], due: number[] =
   });
 }
 
-function demoSaved(): Saved {
+/** Only the fields the talk sets; parseBackup fills any other field of Saved with its empty default. */
+function demoSaved(): Pick<Saved, 'ladder' | 'proven' | 'paused'> {
   const ladder: Ladder = {};
   // Proven and Cleared lines first, so a position they share with a Learning line stays secure.
   for (const id of ['textbook', 'nc6-bf5']) climb(ladder, stageKeys(stage(london, id), 'w'), stageKeys(stage(london, id), 'w').map(() => SECURE));
